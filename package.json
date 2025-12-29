@@ -1,0 +1,27 @@
+{
+  "name": "tui-photobooth",
+  "version": "1.0.0",
+  "description": "ASCII art photo booth for your terminal",
+  "module": "src/index.tsx",
+  "type": "module",
+  "license": "MIT",
+  "scripts": {
+    "start": "bun src/index.tsx",
+    "dev": "bun --watch src/index.tsx"
+  },
+  "devDependencies": {
+    "@types/bun": "latest",
+    "@types/react": "^19"
+  },
+  "peerDependencies": {
+    "typescript": "^5"
+  },
+  "dependencies": {
+    "@opentui/core": "^0.1.63",
+    "@opentui/react": "^0.1.63",
+    "@tanstack/react-query": "^5.90.13",
+    "react": "^19.2.3",
+    "sharp": "^0.34.5",
+    "use-debounce": "^10.0.6"
+  }
+}
