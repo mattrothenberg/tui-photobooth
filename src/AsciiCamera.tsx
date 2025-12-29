@@ -8,13 +8,16 @@ import { keepPreviousData, useMutation, useQuery } from "@tanstack/react-query";
 import { capturePhoto } from "./capturePhoto";
 import { imageToAscii, imageToHalfBlock } from "./asciiConverter";
 import { Slider } from "./Slider";
+import { PolaroidFrame } from "./PolaroidFrame";
 import { useDebounce } from "use-debounce";
 import { 
   getShadeHex, 
   quantize, 
   brightnessToHex, 
   rgbToHex, 
-  saveExport 
+  saveExport,
+  getPolaroidCaption,
+  getPolaroidCaptionCount,
 } from "./utils";
 
 type CameraState = "idle" | "countdown" | "preview";
@@ -48,6 +51,12 @@ export function AsciiCamera({ width = 80, height = 30, onQuit }: AsciiCameraProp
   
   // Save status message
   const [saveMessage, setSaveMessage] = useState("");
+  
+  // Caption cycling
+  const [captionIndex, setCaptionIndex] = useState(0);
+  
+  // Frame toggle
+  const [showFrame, setShowFrame] = useState(true);
 
   const [debouncedBrightness] = useDebounce(brightness, 200);
   const [debouncedGamma] = useDebounce(gamma, 200);
@@ -225,6 +234,16 @@ export function AsciiCamera({ width = 80, height = 30, onQuit }: AsciiCameraProp
       if (key.name === "s" && !saveMutation.isPending) {
         saveMutation.mutate();
       }
+      
+      // Cycle caption (only when frame is visible)
+      if (key.name === "f" && showFrame) {
+        setCaptionIndex((i) => (i + 1) % getPolaroidCaptionCount());
+      }
+      
+      // Toggle frame
+      if (key.name === "p") {
+        setShowFrame((v) => !v);
+      }
     }
   });
 
@@ -343,7 +362,15 @@ export function AsciiCamera({ width = 80, height = 30, onQuit }: AsciiCameraProp
 
           {state === "preview" && (asciiResult || halfBlockResult) && (
             <box flexDirection="column" flexGrow={1} overflow="hidden" alignItems="center" justifyContent="center">
-              {halfBlock ? halfBlockElements : asciiElements}
+              {showFrame ? (
+                <PolaroidFrame width={width} caption={getPolaroidCaption(captionIndex)}>
+                  {halfBlock ? halfBlockElements : asciiElements}
+                </PolaroidFrame>
+              ) : (
+                <box flexDirection="column">
+                  {halfBlock ? halfBlockElements : asciiElements}
+                </box>
+              )}
             </box>
           )}
 
@@ -440,9 +467,19 @@ export function AsciiCamera({ width = 80, height = 30, onQuit }: AsciiCameraProp
           [Space] {state === "preview" ? "Retake" : "Capture"}
         </text>
         {state === "preview" && (
-          <text fg="#666666" marginLeft={2}>
-            [S] {saveMutation.isPending ? "Saving..." : "Save"}
-          </text>
+          <>
+            <text fg="#666666" marginLeft={2}>
+              [S] {saveMutation.isPending ? "Saving..." : "Save"}
+            </text>
+            <text fg="#666666" marginLeft={2}>
+              [P] Frame: {showFrame ? "ON" : "OFF"}
+            </text>
+            {showFrame && (
+              <text fg="#666666" marginLeft={2}>
+                [F] Caption
+              </text>
+            )}
+          </>
         )}
         <text fg="#666666" marginLeft={2}>
           [Q] Quit
